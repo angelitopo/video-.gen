@@ -1,0 +1,16 @@
+services:
+  gateway:
+    ports: !override
+      - "127.0.0.1:18080:8080"
+
+  frontend:
+    ports: !override
+      - "127.0.0.1:13000:3000"
+
+  media-service:
+    ports: !override
+      - "127.0.0.1:18083:8083"
+
+  minio:
+    ports: !override
+      - "127.0.0.1:19001:9001"

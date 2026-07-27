@@ -1,0 +1,25 @@
+{
+  "name": "adforge",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --parallel",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "owner:hash": "node scripts/hash-owner-password.mjs",
+    "db:generate": "pnpm --filter @adforge/db db:generate",
+    "db:migrate": "pnpm --filter @adforge/db db:migrate"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "turbo": "^2.5.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}

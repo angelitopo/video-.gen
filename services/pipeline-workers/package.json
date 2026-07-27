@@ -1,0 +1,28 @@
+{
+  "name": "@adforge/pipeline-workers",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/index.ts",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/index.js",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@adforge/db": "workspace:*",
+    "@adforge/queue": "workspace:*",
+    "@adforge/compliance": "workspace:*",
+    "@adforge/storage": "workspace:*",
+    "@adforge/shared-types": "workspace:*",
+    "bullmq": "^5.56.0",
+    "drizzle-orm": "^0.44.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}

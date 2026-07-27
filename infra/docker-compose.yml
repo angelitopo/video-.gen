@@ -1,0 +1,121 @@
+name: adforge
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: adforge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-db-password}
+      POSTGRES_DB: adforge
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U adforge"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-adforge}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-change-me-minio-password}
+    volumes:
+      - miniodata:/data
+    ports:
+      - "127.0.0.1:9001:9001"
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: ..
+      dockerfile: apps/gateway/Dockerfile
+    env_file: [../.env]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: apps/frontend/Dockerfile
+    env_file: [../.env]
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+
+  analytics-service:
+    build:
+      context: ..
+      dockerfile: services/analytics-service/Dockerfile
+    env_file: [../.env]
+    depends_on: [postgres, redis]
+    restart: unless-stopped
+
+  llm-service:
+    build:
+      context: ..
+      dockerfile: services/llm-service/Dockerfile
+    env_file: [../.env]
+    depends_on: [postgres, redis]
+    restart: unless-stopped
+
+  media-service:
+    build:
+      context: ..
+      dockerfile: services/media-service/Dockerfile
+    env_file: [../.env]
+    depends_on: [postgres, redis, minio]
+    ports:
+      - "127.0.0.1:8083:8083"
+    restart: unless-stopped
+
+  publish-service:
+    build:
+      context: ..
+      dockerfile: services/publish-service/Dockerfile
+    env_file: [../.env]
+    depends_on: [postgres, redis]
+    restart: unless-stopped
+
+  pipeline-workers:
+    build:
+      context: ..
+      dockerfile: services/pipeline-workers/Dockerfile
+    env_file: [../.env]
+    depends_on: [postgres, redis, minio]
+    restart: unless-stopped
+
+  render-worker:
+    build:
+      context: ..
+      dockerfile: services/render-worker/Dockerfile
+    env_file: [../.env]
+    depends_on: [redis, minio]
+    restart: unless-stopped
+
+  whisper-worker:
+    build:
+      context: ..
+      dockerfile: services/whisper-worker/Dockerfile
+    env_file: [../.env]
+    depends_on: [redis, minio, postgres]
+    restart: unless-stopped
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  miniodata: {}
